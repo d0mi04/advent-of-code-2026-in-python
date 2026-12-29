@@ -1,5 +1,5 @@
 from pathlib import Path
-from heapq import nlargest
+from heapq import nlargest, nsmallest
 from math import prod
 
 def count_ids(path: Path) -> dict[int, int]:
@@ -19,21 +19,36 @@ def count_ids(path: Path) -> dict[int, int]:
 
 def solve_part1(counts: dict[int, int]) -> int:
     if len(counts) < 3:
-        raise ValueError("Not enough container IDs to find the top 3.")
+        raise ValueError("Expected at least three distinct container IDs.")
 
-    top_three = nlargest(
+    most_common = nlargest(
         3,
         counts.items(),
         key=lambda item: item[1],
     )
 
-    return prod(container_id for container_id, _ in top_three)
+    return prod(container_id for container_id, _ in most_common)
+
+def solve_part2(counts: dict[int, int]) -> int:
+    if len(counts) < 3:
+        raise ValueError("Expected at least three distinct container IDs.")
+
+    least_common = nsmallest(
+        3,
+        counts.items(),
+        key=lambda item: item[1],
+    )
+
+    return prod(container_id for container_id, _ in least_common)
 
 def main() -> None:
     input_path = Path(__file__).resolve().parent.parent / "inputs" / "input-day-01.txt"
     counts = count_ids(input_path)
 
     result = solve_part1(counts)
+    print(result)
+
+    result = solve_part2(counts)
     print(result)
 
 
